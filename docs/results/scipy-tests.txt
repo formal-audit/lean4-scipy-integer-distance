@@ -1,0 +1,8 @@
+SciPy 1.18.1 installed spatial.tests.test_distance
+Reference environment, 2026-12-28 UTC
+
+Release
+464 passed, 6 skipped, 1 warning in 5.64s
+
+Candidate
+464 passed, 6 skipped, 1 warning in 5.69s

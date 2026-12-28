@@ -1,0 +1,77 @@
+NumPy 2.5.5 SciPy 1.18.1
+Release: forward and reverse
+uint8  0  1  exact gap 1
+  euclidean      255  1
+  minkowski      255  1
+  cityblock      255  1
+  chebyshev      255  1
+  sqeuclidean    1  1
+  seuclidean     255  1
+  mahalanobis    255  1
+  canberra       1  1
+int8  127  -1  exact gap 128
+  euclidean      128  128
+  minkowski      128  128
+  cityblock      -128  -128
+  chebyshev      -128  -128
+  sqeuclidean    16384  16384
+  seuclidean     128  128
+  mahalanobis    128  128
+  canberra       1  1
+int8  -128  127  exact gap 255
+  euclidean      1  1
+  minkowski      1  1
+  cityblock      1  1
+  chebyshev      1  1
+  sqeuclidean    65025  65025
+  seuclidean     1  1
+  mahalanobis    1  1
+  canberra       -255  1
+  string     cdist 1  pdist 1
+  function   cdist 1  pdist 1
+  wrapper    cdist 255  pdist 255
+  RGB distances [255.0, 2.0] chosen red 126
+  exact RGB squared distances [1, 4]
+  int8 pairs 65536  incorrect 16256  asymmetric 0
+  uint8 pairs 65536  incorrect 32512  asymmetric 65024
+Counting model at b=256
+  d=1  balanced 2/256
+  d=2  balanced 258/65536
+  d=3  balanced 49538/16777216
+  d=4  balanced 11250946/4294967296
+Equal after conversion? True
+Candidate: forward and reverse
+uint8  0  1  exact gap 1
+  euclidean      1  1
+  minkowski      1  1
+  cityblock      1  1
+  chebyshev      1  1
+  sqeuclidean    1  1
+  seuclidean     1  1
+  mahalanobis    1  1
+  canberra       1  1
+int8  -128  127  exact gap 255
+  euclidean      255  255
+  minkowski      255  255
+  cityblock      255  255
+  chebyshev      255  255
+  sqeuclidean    65025  65025
+  seuclidean     255  255
+  mahalanobis    255  255
+  canberra       1  1
+uint64  9007199254740992  9007199254740993  exact gap 1
+  euclidean      1  1
+  minkowski      1  1
+  cityblock      1  1
+  chebyshev      1  1
+  sqeuclidean    0  0
+  seuclidean     1  1
+  mahalanobis    1  1
+  canberra       5.5511151e-17  5.5511151e-17
+  string     cdist 1  pdist 1
+  function   cdist 1  pdist 1
+  wrapper    cdist 1  pdist 1
+  RGB distances [1.0, 2.0] chosen red 129
+  exact RGB squared distances [1, 4]
+  int8 pairs 65536  incorrect 0  asymmetric 0
+  uint8 pairs 65536  incorrect 0  asymmetric 0

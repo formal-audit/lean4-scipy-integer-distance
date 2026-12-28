@@ -1,0 +1,282 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1.08in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,graphicx,microtype,xcolor}
+\definecolor{marine}{HTML}{005A71}
+\usepackage[colorlinks=true,linkcolor=marine,citecolor=marine,urlcolor=marine]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\setlength{\parskip}{.25em}
+\setlength{\emergencystretch}{2em}
+\author{}
+\date{}
+\title{When a byte distance depends on argument order}
+\newcommand{\dg}{\delta}
+\begin{document}
+\maketitle
+\begin{abstract}
+A difference formed in a byte array can measure a directed path on
+a cycle. The SciPy 1.18.1 Euclidean routine on unsigned vectors
+exhibits this effect. For a fixed query and a uniformly chosen byte
+vector of any positive dimension, the exact norm of the resulting
+differences is invariant under argument reversal with probability
+at most $1/128$. A factorization relates this event to agreement of
+city-block distances. Signed arrays exhibit folding and a separate
+negative absolute value at the endpoint, which can yield a Canberra
+distance of $-255$. The results include a proof of an ordered integer
+encoding that preserves the gap before conversion to floating point.
+\end{abstract}
+
+\section{A nearest color}
+
+Consider an RGB pixel $(128,128,128)$ with two proposed palette entries.
+The first changes the red channel to 129, the second to 126. Ordinary
+Euclidean distance selects the first. Passing the pixel as the first
+argument and a byte array of the palette as the second gives the
+following output in SciPy 1.18.1 with NumPy 2.5.5.
+\begin{verbatim}
+>>> x = np.array([128, 128, 128], np.uint8)
+>>> p = np.array([[129,128,128], [126,128,128]], np.uint8)
+>>> scipy.spatial.distance.euclidean(x, p)
+array([255.,   2.])
+\end{verbatim}
+Swapping the arguments gives $[1,254]$. A single channel suffices.
+The distance from 0 to 1 is 255 and the reverse distance is 1.
+The documented formula \cite{api} is symmetric. The difference
+occurs before the norm, so increasing the precision of the final
+square root cannot repair it.
+
+Issue 9961 \cite{issue} reports the unsigned behavior. The present
+analysis concerns the 1.18.1 release. The examined development source
+promotes inputs first \cite{promotion}. The byte examples distinguish
+these implementations. Wide integer examples distinguish preconversion
+from forming an exact difference before conversion.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{../figures/palette.pdf}
+\caption{The gap to a fixed query as the proposed red channel varies.
+For proposed values at most 128 the curves coincide. Above the query
+the byte subtraction descends from 255.}
+\end{figure}
+
+\section{Channels and directed distances}
+
+For $b\ge 1$, write $B=\{0,\ldots,b-1\}$. The mathematical line
+distance is $g(x,y)=|x-y|$. In the model an unsigned subtraction
+returns the least nonnegative residue
+\[
+  \dg(x,y)=(x-y)\bmod b.
+\]
+This is the length of the shortest path from $x$ to $y$ in the
+cycle whose edges decrement modulo $b$. Directed path distances are
+standard examples of asymmetric metrics \cite{deza}. For $x,y\in B^n$
+write
+\[
+ L(x,y)=\sum_i g(x_i,y_i),\qquad
+ D(x,y)=\sum_i \dg(x_i,y_i),\qquad
+ Q(x,y)=\sum_i \dg(x_i,y_i)^2 .
+\]
+The Euclidean value in this idealized calculation is $\sqrt Q$.
+The model applies exact arithmetic after the specified reduction.
+It does not assume a particular summation order or a correctly
+rounded library norm.
+
+\begin{theorem}[Channels]\label{thm:channels}
+If $y\le x$ then $\dg(x,y)=g(x,y)$. Otherwise $\dg(x,y)=b-g(x,y)$.
+The forward and reverse values agree exactly when $x=y$ or $2g(x,y)=b$.
+For all $x,y,z\in B$,
+\[
+  \dg(x,z)\le\dg(x,y)+\dg(y,z).
+\]
+For vectors, $D\le (b-1)L$ and $L\le (b-1)D$.
+If $y=x+1$ and $z\le x-2$ in a channel, then
+$g(x,y)<g(x,z)$ but $\dg(x,z)<\dg(x,y)=b-1$.
+\end{theorem}
+\begin{proof}
+The integer difference is strictly between $-b$ and $b$. Exactly
+the negative differences require adding $b$. For unequal entries
+the directed lengths sum to $b$, and one is the linear gap.
+The sum of two successive directed lengths is nonnegative and
+congruent to $x-z$, hence at least the least nonnegative residue.
+For a pair of different entries both lengths $g,\dg$ belong to
+$[1,b-1]$, and equal entries contribute zero. Summing the component
+bounds gives the vector inequalities. With the stated order,
+$\dg(x,z)=x-z$ lies between 2 and $b-2$, whereas the increasing
+unit step gives the maximal directed length.
+\end{proof}
+
+The constants for $b\ge2$ are sharp already on the line. Use the
+increasing step from 0 to 1 for the first inequality and from 0 to
+$b-1$ for the second. The same examples and pointwise comparison
+give the factor for any $\ell_p$ norm with $p\ge1$. This extension
+uses monotonicity and homogeneity of the norm.
+
+\section{Reversal symmetry}
+
+A channel alone has few possible ties. In higher dimension it is
+possible for unequal contributions with opposite signs to cancel.
+For example, reversing the coordinates of $(0,1)$ gives $(1,0)$.
+Both vectors have the same directed distance to each other,
+although neither channel has that property when $b>2$.
+
+\begin{theorem}[Symmetry]\label{thm:symmetry}
+For all dimensions,
+\[
+ Q(x,y)-Q(y,x)=b\bigl(D(x,y)-D(y,x)\bigr).
+\]
+Consequently both differences have the same sign. If $n=d+1$ and
+$x\in B^n$, then
+\[
+ \#\{y\in B^n:D(x,y)=D(y,x)\}\le 2 b^d.
+\]
+Equality holds in dimension one for every positive even modulus.
+\end{theorem}
+\begin{proof}
+In each channel the difference of squares factors into a difference
+times a sum. Unequal entries give a sum of $b$, and equal entries
+give zero difference. Sum over the coordinates.
+
+Fix all but the first coordinate of $y$. The missing term must
+produce a prescribed difference between forward and reverse lengths.
+For $y_1\ne x_1$ this term is $2\dg(x_1,y_1)-b$. A prescribed value
+fixes the residue and hence $y_1$. The remaining possibility
+$y_1=x_1$ gives only one extra value. Equivalently, the suffix
+and the Boolean flag $y_1=x_1$ encode every balanced vector
+injectively. For $b=2k>0$ and $n=1$, both $x$ and $(x+k)\bmod b$
+are balanced and distinct.
+\end{proof}
+
+Strict monotonicity of the square root transfers the orientation
+to exact Euclidean norms. Under uniform sampling of $y$ the
+probability of a tie is at most $2/b$. The bound is independent of
+the query distribution if the second vector is conditionally uniform.
+It need not describe an image with strongly dependent pixels.
+
+The exact counts have a simple generating function. For fixed $x_i$,
+as $y_i$ varies, $\dg(x_i,y_i)$ assumes every residue once. Hence
+the number of balanced choices in dimension $n$ is the constant
+coefficient of the Laurent polynomial
+\[
+ \left(1+\sum_{j=1}^{b-1} t^{2j-b}\right)^n .
+\]
+At $b=256$ this gives $2$, $258$ and $49\,538$ for $n=1,2,3$.
+The last proportion is about $0.2953\%$. This coefficient calculation
+is an independent enumeration in the reproduction script. In
+dimension one, incorrect distances have a different frequency.
+There are $\binom{256}{2}$ increasing ordered pairs. Excluding the
+128 increasing antipodal pairs leaves $32\,512$ wrong results out
+of $65\,536$. Both orders are entered in the asymmetry count, so
+it is twice this large.
+
+\section{Signed channels}
+
+For a signed type with representable interval $[-k,k)$ define
+\[
+ s(z)=((z+k)\bmod 2k)-k,\qquad a(z)=s(|z|).
+\]
+The ordinary magnitude of a signed subtraction is $|s(x-y)|$.
+If absolute value itself operates in the input dtype, the result
+is $a(s(x-y))$. In contrast, the unweighted Canberra formula in
+the release first converts $y$ to double, leaving $x$ in its input
+type. In the singleton model with nonzero denominator this gives
+\[
+ C(x,y)=\frac{|x-y|}{a(x)+|y|}.
+\]
+The intended expression has denominator $|x|+|y|$ \cite{canberra}.
+
+\begin{theorem}[Signed inputs]\label{thm:signed}
+For $k>0$ and signed entries, set $h=|x-y|$. Then
+\[
+ a(s(x-y))=
+ \begin{cases}
+ h & h<k,\\
+ -k & h=k,\\
+ 2k-h & h>k.
+ \end{cases}
+ \qquad
+ \begin{aligned}
+ C(-k,k-1)&=-(2k-1),\\
+ C(k-1,-k)&=1.
+ \end{aligned}
+\]
+\end{theorem}
+\begin{proof}
+A difference strictly between $-2k$ and $2k$ needs at most one
+addition or subtraction of $2k$ to enter $[-k,k)$. Its magnitude
+then equals $\min(h,2k-h)$. Only $k$ cannot be represented as a
+nonnegative signed magnitude, and it reduces to $-k$. For the
+Canberra pair the numerator in both directions is $2k-1$. The
+denominators are $-k+(k-1)=-1$ and $(k-1)+k=2k-1$.
+\end{proof}
+
+At $k=128$, signed city-block and Chebyshev distances between 127
+and $-1$ are $-128$. Euclidean distance there is 128 because the
+norm widens before taking the magnitude. For $-128$ and 127 the
+signed difference already has magnitude 1. The Euclidean result
+is 1 in both directions, while the asymmetric Canberra operation
+produces $-255$ and 1. The Canberra ratio above is an exact-arithmetic
+model of widening. It applies directly to these binary64-exact
+intermediates, without asserting exact conversion for large $k$.
+
+\section{Correction and scope}
+
+Promotion before subtraction is enough for bytes. For an integer
+pair such as $2^{53}$ and $2^{53}+1$ even the input conversion
+to binary64 can destroy the unit gap. An alternative is to encode
+both values in unsigned order, subtract in descending order and
+convert only the final magnitude. The sign can be recovered from
+the same comparison when the application needs signed differences.
+
+\begin{theorem}[Ordered encoding]\label{thm:remedy}
+Let $x,y$ be integers in $[-o,b-o)$ and set
+$E(z)=((z\bmod b)+o)\bmod b$. Then $E(z)=z+o$ on the interval and
+\[
+ \bigl(\max(E(x),E(y))-\min(E(x),E(y))\bigr)\bmod b=|x-y|.
+\]
+\end{theorem}
+\begin{proof}
+The inner reduction preserves the residue of $z+o$, which is
+already in $[0,b)$. The maximum minus the minimum is nonnegative
+and less than $b$. The common offset cancels.
+\end{proof}
+
+The reference implementation uses $b=2^{64}$ and $o=2^{63}$ for
+signed 64-bit pairs, or $o=0$ for unsigned pairs. Narrow inputs use
+direct double conversion. Mixed signed and unsigned arrays without
+a common integer dtype use a slower Python integer path. The patch
+converts both Canberra denominator inputs before taking absolute
+values. It recovers the exact byte distances in the singleton sweep
+and gives Canberra value 1 in both orders at the signed endpoints.
+Wider reductions may round, and integer-valued outputs can change
+dtype. Temporaries materially increase the cost for long wide-integer
+vectors.
+
+\paragraph{Checks and limits.}
+The Lean statements cover the displayed theorems at the integer
+or rational level. The reproduction tests check the bridge to the
+program using the pinned release \cite{source}, including controls
+for registered pairwise metrics. The callable \code{euclidean}
+is recognized by name there and converts byte vectors before
+subtraction. A lambda calling that function bypasses recognition
+and exhibits the wrap. The separate \code{sqeuclidean} path widens
+first. These paths, the conversion boundary, the convolution counts
+and measured performance are experimental or mathematical
+consequences outside the kernel proofs. A probe of development
+function bodies with release array helpers recovers the byte
+values but merges the adjacent wide inputs.
+
+\begin{thebibliography}{9}
+\bibitem{api} SciPy. \href{https://docs.scipy.org/doc/scipy/reference/generated/scipy.spatial.distance.euclidean.html}{Euclidean distance}, API reference.
+\bibitem{canberra} SciPy. \href{https://docs.scipy.org/doc/scipy/reference/generated/scipy.spatial.distance.canberra.html}{Canberra distance}, API reference.
+\bibitem{source} SciPy 1.18.1. \href{https://github.com/scipy/scipy/blob/e4e854eaa8f18d807cd3496028e257e36caa93cc/scipy/spatial/distance.py#L483-L501}{Vector distance implementations}, commit \code{e4e854e}.
+\bibitem{issue} SciPy \href{https://github.com/scipy/scipy/issues/9961}{issue 9961}. Unexpected behavior with unsigned distance inputs.
+\bibitem{promotion} SciPy \href{https://github.com/scipy/scipy/pull/27278}{pull request 27278}. Dtype handling and \href{https://github.com/scipy/scipy/blob/2abb38d46c506749707cc1f00302f8106f9c3eb9/scipy/spatial/distance/_distance.py#L416-L432}{development implementation}, commit \code{2abb38d}.
+\bibitem{deza} M. Deza and E. Panteleeva.
+\href{https://doi.org/10.1006/eujc.1999.0383}{Quasi-semi-metrics, oriented multi-cuts and related polyhedra}.
+\emph{European Journal of Combinatorics} 21 (2000), 777--795.
+\end{thebibliography}
+\end{document}

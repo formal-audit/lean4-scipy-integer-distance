@@ -1,0 +1,15 @@
+uint8 0 1
+  euclidean    1 1
+  cityblock    1 1
+  chebyshev    1 1
+  canberra     1 1
+int8 -128 127
+  euclidean    255 255
+  cityblock    255 255
+  chebyshev    255 255
+  canberra     1 1
+uint64 9007199254740992 9007199254740993
+  euclidean    0 0
+  cityblock    0 0
+  chebyshev    0 0
+  canberra     0 0

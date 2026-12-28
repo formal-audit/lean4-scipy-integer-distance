@@ -1,0 +1,142 @@
+version: "v0.4"
+
+project:
+  name: "When a byte distance depends on argument order"
+  description: >-
+    A modular difference induces directed cycle lengths in SciPy vector distances. The
+    signed changes of city-block and squared Euclidean distances obey a common identity,
+    yielding a sharp uniform bound on reversal symmetry. Signed folding and an order-
+    preserving correction are treated separately.
+  authors:
+    - The-Anh Vu-Le
+  responsible_maintainers:
+    - name: The-Anh Vu-Le
+      github: vltanh
+  license: Apache-2.0
+
+classification:
+  arxiv: ["math.NA", "math.CO"]
+  msc2020: ["65G50", "05C12", "68W30"]
+
+sources:
+  - title: "When a byte distance depends on argument order"
+    type: original-proof
+    location: docs/paper/main.pdf
+    relationship: other
+    note: Mathematical analysis of the implementation model specified in the manuscript.
+  - title: "SciPy 1.18.1 vector distances"
+    type: software
+    location: "https://github.com/scipy/scipy/blob/e4e854eaa8f18d807cd3496028e257e36caa93cc/scipy/spatial/distance.py#L483-L501"
+    relationship: background
+    note: "Order of subtraction and norm evaluation."
+  - title: "SciPy issue 9961"
+    type: issue
+    location: "https://github.com/scipy/scipy/issues/9961"
+    relationship: background
+    note: "Unsigned input symptoms."
+  - title: "SciPy main vector distances"
+    type: software
+    location: "https://github.com/scipy/scipy/blob/2abb38d46c506749707cc1f00302f8106f9c3eb9/scipy/spatial/distance/_distance.py#L416-L432"
+    relationship: background
+    note: "Promotion on the development branch."
+  - title: "Quasi-semi-metrics, oriented multi-cuts and related polyhedra"
+    type: article
+    location: "https://doi.org/10.1006/eujc.1999.0383"
+    relationship: background
+    note: "Directed distance background."
+
+related_formalizations: []
+
+status:
+  scope: >-
+    The proofs model equal-width integer subtraction and absolute values, followed by exact
+    sums, products and ratios. The correspondence to SciPy 1.18.1, norm rounding, dispatcher
+    behavior and response to the reference patch are experimental.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6"]
+      framework: Codex
+      tool_setup: >-
+        Lean 4.37.1, kernel proofs, transitive axiom checks and Lake Comparator.
+        The formalize-math-paper workflow (vltanh/formalize-math-paper 4.8.3)
+        guided the comparison of formal statements, software and mathematical claims.
+      cost:
+        wall_time: not tracked
+        spend_usd: not tracked
+        hardware: local machine
+      prompting_notes: Derive the mathematical mechanism and test its connection to the release.
+  spend_usd: not tracked
+  notes: Source verification, counterexamples and reproducible experiments are described in docs/CREDITS.md.
+
+fidelity:
+  divergences: >-
+    The proofs model equal-width integer subtraction and absolute values, followed by exact
+    sums, products and ratios. The correspondence to SciPy 1.18.1, norm rounding, dispatcher
+    behavior and response to the reference patch are experimental.
+
+review:
+  status: agent-reviewed
+  reviewers:
+    - Mathematical and source review by automated assistants
+  notes: The experiments compare the modeled behavior with controls and the pinned release.
+
+alignment:
+  namespace: IntegerDistanceChallenge
+  statements:
+    - source: "thm:channels"
+      lean: IntegerDistanceChallenge.wrap
+      module: Palomar.Solution
+      status: proved
+    - source: "thm:channels"
+      lean: IntegerDistanceChallenge.agreement
+      module: Palomar.Solution
+      status: proved
+    - source: "thm:channels"
+      lean: IntegerDistanceChallenge.directed_triangle
+      module: Palomar.Solution
+      status: proved
+    - source: "thm:channels"
+      lean: IntegerDistanceChallenge.distortion
+      module: Palomar.Solution
+      status: proved
+    - source: "thm:channels"
+      lean: IntegerDistanceChallenge.reversal
+      module: Palomar.Solution
+      status: proved
+    - source: "thm:symmetry"
+      lean: IntegerDistanceChallenge.reversal_identity
+      module: Palomar.Solution
+      status: proved
+    - source: "thm:symmetry"
+      lean: IntegerDistanceChallenge.same_orientation
+      module: Palomar.Solution
+      status: proved
+    - source: "thm:symmetry"
+      lean: IntegerDistanceChallenge.symmetric_bound
+      module: Palomar.Solution
+      status: proved
+    - source: "thm:symmetry"
+      lean: IntegerDistanceChallenge.sharp
+      module: Palomar.Solution
+      status: proved
+    - source: "thm:signed"
+      lean: IntegerDistanceChallenge.signed_linear
+      module: Palomar.Solution
+      status: proved
+    - source: "thm:signed"
+      lean: IntegerDistanceChallenge.negative_canberra
+      module: Palomar.Solution
+      status: proved
+    - source: "thm:remedy"
+      lean: IntegerDistanceChallenge.ordered_code
+      module: Palomar.Solution
+      status: proved
+    - source: "thm:remedy"
+      lean: IntegerDistanceChallenge.exact_gap
+      module: Palomar.Solution
+      status: proved

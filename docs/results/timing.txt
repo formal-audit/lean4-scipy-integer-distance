@@ -1,0 +1,7 @@
+dtype length release_us candidate_us
+uint8 3 2.27 3.13
+uint8 65536 111.43 48.61
+int64 3 2.23 5.85
+int64 65536 128.52 437.37
+float64 3 2.60 2.66
+float64 65536 113.21 113.09
