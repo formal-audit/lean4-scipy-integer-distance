@@ -1,0 +1,20 @@
+name = "integerdistance"
+version = "1.0.0"
+keywords = ["math"]
+defaultTargets = ["IntegerDistance", "Palomar"]
+
+[leanOptions]
+autoImplicit = false
+pp.unicode.fun = true
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.37.1"
+
+[[lean_lib]]
+name = "IntegerDistance"
+
+[[lean_lib]]
+name = "Palomar"
+roots = ["Palomar.Challenge", "Palomar.Solution"]

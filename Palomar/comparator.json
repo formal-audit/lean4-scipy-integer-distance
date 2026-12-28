@@ -1,0 +1,26 @@
+{
+  "challenge_module": "Palomar.Challenge",
+  "solution_module": "Palomar.Solution",
+  "definition_names": [],
+  "enable_nanoda": true,
+  "theorem_names": [
+    "IntegerDistanceChallenge.wrap",
+    "IntegerDistanceChallenge.agreement",
+    "IntegerDistanceChallenge.directed_triangle",
+    "IntegerDistanceChallenge.distortion",
+    "IntegerDistanceChallenge.reversal",
+    "IntegerDistanceChallenge.reversal_identity",
+    "IntegerDistanceChallenge.same_orientation",
+    "IntegerDistanceChallenge.symmetric_bound",
+    "IntegerDistanceChallenge.sharp",
+    "IntegerDistanceChallenge.signed_linear",
+    "IntegerDistanceChallenge.negative_canberra",
+    "IntegerDistanceChallenge.ordered_code",
+    "IntegerDistanceChallenge.exact_gap"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
